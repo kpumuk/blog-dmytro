@@ -1,0 +1,67 @@
+name: Excalidraw exporter
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/excalidraw-exporter.yml
+      - tools/excalidraw-exporter/**
+      - scripts/render-excalidraw.sh
+      - content/**/*.excalidraw
+      - content/**/*-light.svg
+      - content/**/*-dark.svg
+      - static/fonts/excalidraw/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/excalidraw-exporter.yml
+      - tools/excalidraw-exporter/**
+      - scripts/render-excalidraw.sh
+      - content/**/*.excalidraw
+      - content/**/*-light.svg
+      - content/**/*-dark.svg
+      - static/fonts/excalidraw/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  excalidraw-exporter:
+    name: excalidraw-exporter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the Node and pnpm pinned in tools/excalidraw-exporter/.tool-versions.
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          working_directory: tools/excalidraw-exporter
+          install_args: node pnpm
+
+      - name: Install dependencies
+        working-directory: tools/excalidraw-exporter
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        working-directory: tools/excalidraw-exporter
+        run: pnpm test
+
+      - name: Render diagrams
+        working-directory: content
+        run: ../scripts/render-excalidraw.sh
+
+      - name: Check that committed renders are up to date
+        run: |
+          changes=$(git status --porcelain --untracked-files=all)
+          if [ -n "$changes" ]; then
+            echo "::error::Tests or scripts/render-excalidraw.sh changed or added files. Run it from content/ and commit the result."
+            echo "$changes"
+            git --no-pager diff --stat
+            exit 1
+          fi
