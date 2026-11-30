@@ -96,7 +96,10 @@ test("convert keeps dark-mode filter off the root svg", async () => {
   const tempInput = path.join(tempRoot, "open3-deadlock.excalidraw");
 
   await fs.copyFile(sampleInput, tempInput);
-  await convert(tempInput, { darkMode: true });
+  await convert(tempInput, {
+    darkMode: true,
+    fontOutputDir: path.join(tempRoot, "fonts"),
+  });
 
   const svg = await fs.readFile(
     path.join(tempRoot, "open3-deadlock-dark.svg"),
