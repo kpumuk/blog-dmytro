@@ -9,8 +9,17 @@ overrides:
   # Excalidraw ships compiled CSS; its Sass build dependency is unused here.
   "@excalidraw/excalidraw@0.18.1>sass": "-"
   nanoid@3.3.3: 3.3.20
+  # cross-env@7.0.3 allows cross-spawn ^7.0.1, which still resolves to the
+  # vulnerable 7.0.6 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh). Remove once
+  # the lockfile keeps cross-spawn >= 7.1.0 without it.
+  cross-spawn@7.0.6: 7.1.2
 
 minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  # Lets the cross-spawn override above resolve before its release-age window
+  # ends. Remove this exclusion after 2026-12-06 03:57 UTC, when 7.1.2 turns
+  # seven days old.
+  - cross-spawn@7.1.2
 
 strictDepBuilds: true
 
