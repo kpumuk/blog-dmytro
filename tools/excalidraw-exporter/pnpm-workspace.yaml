@@ -15,11 +15,6 @@ overrides:
   cross-spawn@7.0.6: 7.1.2
 
 minimumReleaseAge: 10080
-minimumReleaseAgeExclude:
-  # Lets the cross-spawn override above resolve before its release-age window
-  # ends. Remove this exclusion after 2026-12-06 03:57 UTC, when 7.1.2 turns
-  # seven days old.
-  - cross-spawn@7.1.2
 
 strictDepBuilds: true
 
